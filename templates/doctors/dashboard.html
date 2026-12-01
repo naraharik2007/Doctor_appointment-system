@@ -1,0 +1,43 @@
+{% extends 'dashboard_base.html' %}
+{% from '_macros.html' import status_badge, decision_badge %}
+{% block title %}Doctor Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Doctor workspace</span><h1>Welcome, {{ doctor['name'] }}</h1><p class="muted">Review requests and keep your practice information at hand.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('doctor_appointments') }}">Review requests</a>
+</div>
+<div class="stat-grid doctor-stat-grid">
+  <div class="stat-card"><span class="stat-ico stat-blue">📨</span><div><p class="stat-label">Awaiting response</p><p class="stat-value">{{ stats.requests }}</p></div></div>
+  <div class="stat-card"><span class="stat-ico stat-green">📅</span><div><p class="stat-label">Upcoming confirmed</p><p class="stat-value">{{ stats.upcoming }}</p></div></div>
+  <div class="stat-card"><span class="stat-ico stat-indigo">⚕</span><div><p class="stat-label">Specialty</p><p class="stat-value stat-value-text">{{ doctor['specialization'] }}</p></div></div>
+  <div class="stat-card"><span class="stat-ico stat-sky">₹</span><div><p class="stat-label">Consultation fee</p><p class="stat-value">₹{{ '%.0f'|format(doctor['fee']) }}</p></div></div>
+</div>
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>Recent appointment activity</h2><a class="link" href="{{ url_for('doctor_appointments') }}">View requests</a></div>
+    {% if recent %}
+      <div class="mini-list">
+        {% for appointment in recent %}
+          <div class="mini-item">
+            <span class="avatar avatar-sm">{{ appointment['patient_name'][:1]|upper }}</span>
+            <div class="mini-body"><p class="mini-title">{{ appointment['patient_name'] }}</p><p class="mini-sub">{{ appointment['appt_date'] }} · {{ appointment['appt_time'] }}</p></div>
+            {{ decision_badge(appointment['doctor_decision']) }}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty"><p class="empty-ico">📅</p><p class="muted">No appointment requests yet.</p></div>
+    {% endif %}
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>Practice profile</h2><span class="badge badge-confirmed">Verified</span></div>
+    <dl class="meta-list">
+      <div><dt>Qualification</dt><dd>{{ doctor['qualification'] }}</dd></div>
+      <div><dt>Experience</dt><dd>{{ doctor['experience'] }} years</dd></div>
+      <div><dt>Hospital</dt><dd>{{ doctor['hospital'] }}</dd></div>
+      <div><dt>Location</dt><dd>{{ doctor['city'] }}</dd></div>
+      <div><dt>Availability</dt><dd>{{ doctor['available_days'] }}</dd></div>
+    </dl>
+  </section>
+</div>
+{% endblock %}

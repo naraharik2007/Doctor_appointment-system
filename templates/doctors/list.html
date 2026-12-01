@@ -1,0 +1,87 @@
+{% extends 'dashboard_base.html' %}
+{% from '_macros.html' import avatar %}
+{% block title %}Find Doctors{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Find Doctors</span>
+    <h1>Search Trusted Specialists</h1>
+    <p class="muted">Browse by name, specialization, or city to find the right doctor for your care.</p>
+  </div>
+</div>
+
+<form method="get" action="{{ url_for('doctors') }}" class="card filter-bar">
+  <div class="field grow">
+    <label for="name">Search by name</label>
+    <input type="text" id="name" name="name" value="{{ name }}" placeholder="e.g. Dr. Rao">
+  </div>
+  <div class="field">
+    <label for="specialization">Specialization</label>
+    <select id="specialization" name="specialization">
+      <option value="">All specializations</option>
+      {% for s in specializations %}
+        <option value="{{ s }}" {{ 'selected' if specialization == s }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="city">City</label>
+    <select id="city" name="city">
+      <option value="">All cities</option>
+      {% for c in cities %}
+        <option value="{{ c }}" {{ 'selected' if city == c }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-primary">Search</button>
+    <a href="{{ url_for('doctors') }}" class="btn btn-soft">Reset</a>
+  </div>
+</form>
+
+<p class="result-count">{{ doctors|length }} doctor{{ '' if doctors|length == 1 else 's' }} found</p>
+
+{% if doctors %}
+  <div class="doctor-grid">
+    {% for d in doctors %}
+      <article class="doctor-card">
+        <div class="doctor-top">
+          {{ avatar(d['name'], d['accent'], 'lg') }}
+          <div class="doctor-id">
+            <h3>{{ d['name'] }}</h3>
+            <p class="doctor-spec">{{ d['specialization'] }}</p>
+          </div>
+          <span class="fee-tag">₹{{ '%.0f'|format(d['fee']) }}</span>
+        </div>
+        <div class="doctor-meta">
+          <span><strong>{{ d['experience'] }}</strong> yrs experience</span>
+          <span>{{ d['qualification'] }}</span>
+        </div>
+        <div class="doctor-meta">
+          <span>📍 {{ d['city'] }}</span>
+          <span>🏥 {{ d['hospital'] }}</span>
+        </div>
+        <div class="availability">
+          <p class="avail-label">Available Days</p>
+          <div class="chips">
+            {% for day in d['available_days'].split(',') %}
+              <span class="chip">{{ day.strip() }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="doctor-actions">
+          <a class="btn btn-soft btn-sm" href="{{ url_for('doctor_detail', doctor_id=d['id']) }}">View Profile</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('book', doctor_id=d['id']) }}">Book Appointment</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty">
+    <p class="empty-ico">🔍</p>
+    <h3>No doctors match your search</h3>
+    <p class="muted">Try adjusting your filters or clear them to see all available doctors.</p>
+    <a class="btn btn-soft" href="{{ url_for('doctors') }}">Clear Filters</a>
+  </div>
+{% endif %}
+{% endblock %}

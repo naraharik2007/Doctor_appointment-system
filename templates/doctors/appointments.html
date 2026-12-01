@@ -1,0 +1,47 @@
+{% extends 'dashboard_base.html' %}
+{% from '_macros.html' import status_badge, decision_badge %}
+{% block title %}Appointment Requests{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Care coordination</span><h1>Appointment requests</h1><p class="muted">Review patient requests and respond to pending appointments.</p></div>
+  <a class="btn btn-soft" href="{{ url_for('doctor_dashboard') }}">Doctor dashboard</a>
+</div>
+{% if appointments %}
+  <div class="table-card">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>Patient</th><th>Requested visit</th><th>Reason</th><th>Payment</th><th>Decision</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for a in appointments %}
+            <tr>
+              <td data-label="Patient"><strong>{{ a['patient_name'] }}</strong><span class="cell-sub">{{ a['patient_code'] }} · {{ a['patient_phone'] }}</span></td>
+              <td data-label="Requested visit"><strong>{{ a['appt_date'] }}</strong><span class="cell-sub">{{ a['appt_time'] }}</span></td>
+              <td data-label="Reason">{{ a['reason'] or 'Not provided' }}</td>
+              <td data-label="Payment">{{ a['payment_status'] }}</td>
+              <td data-label="Decision">{{ decision_badge(a['doctor_decision']) }}</td>
+              <td data-label="Actions">
+                {% if a['doctor_decision'] == 'Pending' and a['status'] not in ['Cancelled', 'Completed'] %}
+                  <div class="row-actions">
+                    <form method="post" action="{{ url_for('doctor_appointment_decision', appointment_id=a['id'], decision='approve') }}" class="inline-form">
+                      <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                      <button class="btn btn-primary btn-xs" type="submit">Approve</button>
+                    </form>
+                    <form method="post" action="{{ url_for('doctor_appointment_decision', appointment_id=a['id'], decision='reject') }}" class="inline-form" data-confirm="Decline this appointment request?">
+                      <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                      <button class="btn btn-danger btn-xs" type="submit">Decline</button>
+                    </form>
+                  </div>
+                {% else %}
+                  {{ status_badge(a['status']) }}
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card empty"><p class="empty-ico">📨</p><h3>No appointment requests</h3><p class="muted">New patient requests will appear here.</p></div>
+{% endif %}
+{% endblock %}

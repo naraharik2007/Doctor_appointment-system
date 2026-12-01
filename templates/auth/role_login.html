@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Doctor' if role == 'doctor' else 'Administrator' }} sign in{% endblock %}
+{% block body %}
+<section class="auth-wrap">
+  <div class="auth-hero">
+    <div class="auth-hero-inner">
+      <span class="pill pill-light">{{ 'Care team workspace' if role == 'doctor' else 'Secure admin access' }}</span>
+      <h1>{{ 'Welcome, Doctor' if role == 'doctor' else 'Administrator sign in' }}</h1>
+      <p>{{ 'Review appointment requests and manage your verified practice profile.' if role == 'doctor' else 'Review provider applications and manage verified hospital listings.' }}</p>
+      <ul class="auth-points">
+        <li><span>✓</span> Role-specific secure access</li>
+        <li><span>✓</span> Private appointment and application workflows</li>
+        <li><span>✓</span> Notifications for important updates</li>
+      </ul>
+    </div>
+    <div class="auth-hero-glow" aria-hidden="true"></div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-card">
+      <h2>{{ 'Doctor sign in' if role == 'doctor' else 'Admin sign in' }}</h2>
+      <p class="muted">Use your registered {{ 'doctor' if role == 'doctor' else 'administrator' }} account.</p>
+      {% if role == 'admin' and not admin_configured %}
+        <div class="notice auth-notice">Admin access must be provisioned by setting <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code> before starting the application.</div>
+      {% endif %}
+      <form method="post" action="{{ url_for('doctor_login' if role == 'doctor' else 'admin_login') }}" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+        <div class="field">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" value="{{ email }}" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-group">
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+            <button type="button" class="reveal-btn" data-reveal="#password" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+      </form>
+      {% if role == 'doctor' %}
+        <p class="auth-switch">New to MediCare+? <a href="{{ url_for('doctor_register') }}">Apply as a doctor</a></p>
+      {% else %}
+        <p class="auth-switch"><a href="{{ url_for('login') }}">Patient sign in</a></p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

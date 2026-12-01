@@ -1,0 +1,22 @@
+{% macro avatar(name, accent='#2563eb', size='md') %}
+  {% set initials = '' %}
+  {% set parts = name.replace('Dr.', '').split() %}
+  {% for p in parts %}{% if loop.index <= 2 %}{% set initials = initials ~ p[0] %}{% endif %}{% endfor %}
+  <span class="avatar avatar-{{ size }}" style="--avatar-accent: {{ accent }};">{{ initials|upper }}</span>
+{% endmacro %}
+
+{% macro status_badge(status) %}
+  <span class="badge badge-{{ status|lower }}">{{ status }}</span>
+{% endmacro %}
+
+{% macro payment_badge(status) %}
+  <span class="badge badge-pay-{{ status|lower }}">{{ status }}</span>
+{% endmacro %}
+
+{% macro decision_badge(status) %}
+  <span class="badge badge-decision-{{ status|lower }}">{{ status }}</span>
+{% endmacro %}
+
+{% macro doctor_avatar(doctor, size='md') %}
+  {{ avatar(doctor['name'], doctor['accent'], size) }}
+{% endmacro %}

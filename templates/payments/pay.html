@@ -1,0 +1,82 @@
+{% extends 'dashboard_base.html' %}
+{% from '_macros.html' import avatar %}
+{% block title %}Payment{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('appointments') }}">← Back to appointments</a>
+
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Checkout</span>
+    <h1>Complete your payment</h1>
+    <p class="muted">Secure, simulated checkout for your consultation.</p>
+  </div>
+</div>
+
+<div class="sim-banner">
+  <span class="sim-ico">🧪</span>
+  <div>
+    <strong>Simulation only.</strong> This is a demo payment flow for a fictional clinic. No real money moves.
+    We never ask for or store card numbers, CVVs, UPI PINs or banking credentials.
+  </div>
+</div>
+
+<div class="pay-grid">
+  <section class="card">
+    <form method="post" action="{{ url_for('pay', appointment_id=appointment['id']) }}" class="form-stack" data-simulate="Processing simulated payment…" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+
+      <fieldset class="fieldset">
+        <legend>Choose a payment method</legend>
+        <div class="method-grid">
+          {% set icons = {'Cash': '💵', 'UPI': '📱', 'Debit Card': '💳', 'Credit Card': '🏦'} %}
+          {% for method in methods %}
+            <label class="method-card">
+              <input type="radio" name="method" value="{{ method }}" required>
+              <span class="method-inner">
+                <span class="method-ico">{{ icons[method] }}</span>
+                <span class="method-name">{{ method }}</span>
+                <span class="method-note">{{ 'Pay at the clinic' if method == 'Cash' else 'Simulated checkout' }}</span>
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <label class="check-row">
+        <input type="checkbox" name="confirm_simulation" value="yes" required>
+        <span>I understand this is a <strong>simulated payment</strong> and no real transaction will occur.</span>
+      </label>
+
+      <button type="submit" class="btn btn-primary btn-block">
+        Pay ₹{{ '%.0f'|format(appointment['fee']) }} (simulated)
+      </button>
+    </form>
+  </section>
+
+  <aside class="card side-card">
+    <h2>Order summary</h2>
+    <div class="book-doctor">
+      {{ avatar(appointment['doctor_name'], appointment['accent'], 'lg') }}
+      <div>
+        <h3>{{ appointment['doctor_name'] }}</h3>
+        <p class="doctor-spec">{{ appointment['specialization'] }}</p>
+      </div>
+    </div>
+    <dl class="meta-list">
+      <div><dt>Appointment</dt><dd class="mono">{{ appointment['appointment_code'] }}</dd></div>
+      <div><dt>Date</dt><dd>{{ appointment['appt_date'] }}</dd></div>
+      <div><dt>Time</dt><dd>{{ appointment['appt_time'] }}</dd></div>
+    </dl>
+    <div class="divider"></div>
+    <div class="total-row">
+      <span>Consultation fee</span>
+      <strong>₹{{ '%.0f'|format(appointment['fee']) }}</strong>
+    </div>
+    <div class="total-row total-grand">
+      <span>Total due</span>
+      <strong>₹{{ '%.0f'|format(appointment['fee']) }}</strong>
+    </div>
+    <p class="hint mt-16">We store only the payment method, amount, a transaction reference and the payment status.</p>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Doctor application{% endblock %}
+{% block body %}
+<main class="page-narrow">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Join our care network</span>
+      <h1>Doctor registration</h1>
+      <p class="muted">Submit your professional and practice details for administrator verification.</p>
+    </div>
+    <a class="btn btn-soft" href="{{ url_for('doctor_login') }}">Doctor sign in</a>
+  </div>
+  <div class="notice form-notice">Your profile remains private until approved. Once verified, patients can find you and send appointment requests.</div>
+  <section class="card">
+    <form method="post" action="{{ url_for('doctor_register') }}" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+      <div class="field span-2"><label for="name">Full name</label><input id="name" name="name" value="{{ form.name }}" required minlength="2" autocomplete="name"></div>
+      <div class="field"><label for="specialization">Specialization</label><input id="specialization" name="specialization" value="{{ form.specialization }}" required></div>
+      <div class="field"><label for="qualification">Qualifications</label><input id="qualification" name="qualification" value="{{ form.qualification }}" required placeholder="e.g. MBBS, MD"></div>
+      <div class="field"><label for="experience">Years of experience</label><input type="number" id="experience" name="experience" value="{{ form.experience }}" min="0" max="70" required></div>
+      <div class="field"><label for="fee">Consultation fee (₹)</label><input type="number" id="fee" name="fee" value="{{ form.fee }}" min="1" step="0.01" required></div>
+      <div class="field"><label for="available_days">Available days</label><input id="available_days" name="available_days" value="{{ form.available_days }}" placeholder="Mon,Wed,Fri" required><p class="hint">Use abbreviated days separated by commas.</p></div>
+      <div class="field"><label for="available_slots">Available time slots</label><input id="available_slots" name="available_slots" value="{{ form.available_slots }}" placeholder="09:00,10:30,14:00" required><p class="hint">Use 24-hour times separated by commas.</p></div>
+      <div class="field"><label for="hospital">Hospital or clinic</label><input id="hospital" name="hospital" value="{{ form.hospital }}" required></div>
+      <div class="field"><label for="city">City</label><input id="city" name="city" value="{{ form.city }}" required></div>
+      <div class="field span-2"><label for="hospital_address">Hospital address</label><input id="hospital_address" name="hospital_address" value="{{ form.hospital_address }}" required></div>
+      <div class="field span-2"><label for="bio">Professional introduction</label><textarea id="bio" name="bio" rows="4" maxlength="1000">{{ form.bio }}</textarea></div>
+      <div class="field span-2"><label for="email">Sign-in email</label><input type="email" id="email" name="email" value="{{ form.email }}" autocomplete="email" required></div>
+      <div class="field"><label for="password">Password</label><input type="password" id="password" name="password" minlength="8" autocomplete="new-password" required></div>
+      <div class="field"><label for="confirm_password">Confirm password</label><input type="password" id="confirm_password" name="confirm_password" minlength="8" autocomplete="new-password" required></div>
+      <div class="span-2 row gap-12 wrap">
+        <button type="submit" class="btn btn-primary">Submit for verification</button>
+        <a class="btn btn-soft" href="{{ url_for('index') }}">Back to home</a>
+      </div>
+    </form>
+  </section>
+</main>
+{% endblock %}

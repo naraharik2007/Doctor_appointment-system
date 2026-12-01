@@ -1,0 +1,37 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Updates</span><h1>Notifications</h1><p class="muted">Important updates for your account and appointments.</p></div>
+  {% if notifications|selectattr('is_read', 'equalto', 0)|list %}
+    <form method="post" action="{{ url_for('mark_all_notifications_read') }}">
+      <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+      <button class="btn btn-soft" type="submit">Mark all as read</button>
+    </form>
+  {% endif %}
+</div>
+{% if notifications %}
+  <div class="notification-list">
+    {% for note in notifications %}
+      <article class="card notification-card {{ 'notification-unread' if not note['is_read'] else '' }}">
+        <span class="notification-indicator" aria-hidden="true"></span>
+        <div class="notification-body">
+          <div class="notification-heading"><h2>{{ note['title'] }}</h2><time class="muted small">{{ note['created_at'][:16] }}</time></div>
+          <p class="muted">{{ note['message'] }}</p>
+          <div class="notification-actions">
+            {% if note['target_url'] %}<a class="link" href="{{ note['target_url'] }}">Open related page →</a>{% endif %}
+            {% if not note['is_read'] %}
+              <form method="post" action="{{ url_for('mark_notification_read', notification_id=note['id']) }}">
+                <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                <button class="btn btn-ghost btn-xs" type="submit">Mark as read</button>
+              </form>
+            {% else %}<span class="badge badge-completed">Read</span>{% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty"><p class="empty-ico">🔔</p><h3>You’re all caught up</h3><p class="muted">New appointment and verification updates will appear here.</p></div>
+{% endif %}
+{% endblock %}

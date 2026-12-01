@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ hospital['name'] }}{% endblock %}
+{% block content %}
+<main class="page-narrow">
+  <a class="back-link" href="{{ url_for('index') }}">← Back to MediCare+</a>
+  <section class="card hospital-profile">
+    <span class="feature-ico blue">🏥</span>
+    <span class="badge badge-confirmed">Verified facility</span>
+    <h1>{{ hospital['name'] }}</h1>
+    {% if hospital['description'] %}<p class="muted hospital-description">{{ hospital['description'] }}</p>{% endif %}
+    <dl class="meta-list hospital-details">
+      <div><dt>Address</dt><dd>{{ hospital['address'] }}</dd></div>
+      <div><dt>City</dt><dd>{{ hospital['city'] }}</dd></div>
+      <div><dt>Contact</dt><dd>{{ hospital['contact_name'] }}</dd></div>
+      <div><dt>Email</dt><dd><a href="mailto:{{ hospital['email'] }}">{{ hospital['email'] }}</a></dd></div>
+      <div><dt>Phone</dt><dd><a href="tel:{{ hospital['phone'] }}">{{ hospital['phone'] }}</a></dd></div>
+    </dl>
+    <a class="btn btn-primary" href="{{ url_for('doctors') if session.get('user_id') else url_for('login') }}">Find a doctor</a>
+  </section>
+</main>
+{% endblock %}

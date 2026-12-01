@@ -1,0 +1,65 @@
+{% extends 'dashboard_base.html' %}
+{% from '_macros.html' import avatar, status_badge %}
+{% block title %}Edit appointment{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('appointments') }}">← Back to appointments</a>
+
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Reschedule</span>
+    <h1>Edit appointment</h1>
+    <p class="muted">{{ appointment['appointment_code'] }} · {{ appointment['doctor_name'] }}</p>
+  </div>
+  {{ status_badge(appointment['status']) }}
+</div>
+
+<div class="booking-grid">
+  <section class="card">
+    <form method="post" action="{{ url_for('edit_appointment', appointment_id=appointment['id']) }}" class="form-stack" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+
+      <div class="field">
+        <label for="appt_date">New date</label>
+        <input type="date" id="appt_date" name="appt_date" value="{{ appt_date }}" required>
+        <p class="hint">Available days: {{ doctor['available_days'] }}.</p>
+      </div>
+
+      <div class="field">
+        <label for="appt_time">New time slot</label>
+        <select id="appt_time" name="appt_time" required>
+          <option value="">Select a time slot</option>
+          {% for slot in slots %}
+            <option value="{{ slot }}" {{ 'selected' if appt_time == slot }}>{{ slot }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="reason">Reason for visit <span class="muted small">(optional)</span></label>
+        <textarea id="reason" name="reason" rows="3" maxlength="500">{{ reason }}</textarea>
+      </div>
+
+      <div class="row gap-12 wrap">
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a class="btn btn-soft" href="{{ url_for('appointments') }}">Cancel</a>
+      </div>
+    </form>
+  </section>
+
+  <aside class="card side-card">
+    <div class="book-doctor">
+      {{ avatar(appointment['doctor_name'], appointment['accent'], 'lg') }}
+      <div>
+        <h2>{{ appointment['doctor_name'] }}</h2>
+        <p class="doctor-spec">{{ appointment['specialization'] }}</p>
+      </div>
+    </div>
+    <dl class="meta-list">
+      <div><dt>Current date</dt><dd>{{ appointment['appt_date'] }}</dd></div>
+      <div><dt>Current time</dt><dd>{{ appointment['appt_time'] }}</dd></div>
+      <div><dt>Consultation fee</dt><dd>₹{{ '%.0f'|format(appointment['fee']) }}</dd></div>
+    </dl>
+    <p class="hint mt-16">Changing to a slot that is already taken will be rejected automatically.</p>
+  </aside>
+</div>
+{% endblock %}

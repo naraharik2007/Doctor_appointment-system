@@ -1,0 +1,87 @@
+{% extends 'dashboard_base.html' %}
+{% from '_macros.html' import status_badge, payment_badge, decision_badge, avatar %}
+{% block title %}My Appointments{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">My Appointments</span>
+    <h1>Your Appointments</h1>
+    <p class="muted">View, manage, reschedule, or cancel your upcoming and past visits.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('doctors') }}">Book New Appointment</a>
+</div>
+
+{% if not patient %}
+  <div class="card empty">
+    <p class="empty-ico">👤</p>
+    <h3>Complete your profile first</h3>
+    <p class="muted">Register as a patient to start booking and managing appointments.</p>
+    <a class="btn btn-primary" href="{{ url_for('profile') }}">Complete Registration</a>
+  </div>
+{% elif appointments %}
+  <div class="table-card">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Appointment ID</th>
+            <th>Doctor</th>
+            <th>Date &amp; Time</th>
+            <th>Status</th>
+            <th>Doctor response</th>
+            <th>Payment</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in appointments %}
+            <tr>
+              <td data-label="Appointment ID"><span class="mono">{{ a['appointment_code'] }}</span></td>
+              <td data-label="Doctor">
+                <div class="cell-doctor">
+                  {{ avatar(a['doctor_name'], a['accent'], 'sm') }}
+                  <div>
+                    <strong>{{ a['doctor_name'] }}</strong>
+                    <span class="cell-sub">{{ a['specialization'] }}</span>
+                  </div>
+                </div>
+              </td>
+              <td data-label="Date & Time">
+                <strong>{{ a['appt_date'] }}</strong>
+                <span class="cell-sub">{{ a['appt_time'] }}</span>
+              </td>
+              <td data-label="Status">{{ status_badge(a['status']) }}</td>
+              <td data-label="Doctor response">{{ decision_badge(a['doctor_decision']) }}</td>
+              <td data-label="Payment">{{ payment_badge(a['payment_status']) }}</td>
+              <td data-label="Actions">
+                <div class="row-actions">
+                  {% if a['payment_status'] == 'Unpaid' and a['status'] != 'Cancelled' %}
+                    <a class="btn btn-primary btn-xs" href="{{ url_for('pay', appointment_id=a['id']) }}">Pay Now</a>
+                  {% endif %}
+                  {% if a['status'] not in ['Cancelled', 'Completed'] %}
+                    <a class="btn btn-soft btn-xs" href="{{ url_for('edit_appointment', appointment_id=a['id']) }}">Edit</a>
+                    <form method="post" action="{{ url_for('cancel_appointment', appointment_id=a['id']) }}" class="inline-form"
+                          data-confirm="Cancel appointment {{ a['appointment_code'] }} with {{ a['doctor_name'] }}?">
+                      <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+                      <button type="submit" class="btn btn-danger btn-xs">Cancel</button>
+                    </form>
+                  {% else %}
+                    <span class="muted small">—</span>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card empty">
+    <p class="empty-ico">🗓️</p>
+    <h3>No appointments yet</h3>
+    <p class="muted">Find a doctor and book your first appointment to get started.</p>
+    <a class="btn btn-primary" href="{{ url_for('doctors') }}">Find a Doctor</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'dashboard_base.html' %}
+{% from '_macros.html' import payment_badge %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Payments</span>
+    <h1>Payment history</h1>
+    <p class="muted">All payments below are simulated demonstration records.</p>
+  </div>
+</div>
+
+<div class="sim-banner sim-banner-soft">
+  <span class="sim-ico">🧪</span>
+  <div><strong>Demo data.</strong> These transactions are simulated for demonstration purposes only.</div>
+</div>
+
+{% if payments %}
+  <div class="table-card card">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Transaction ref</th>
+            <th>Appointment</th>
+            <th>Doctor</th>
+            <th>Method</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+            <tr>
+              <td data-label="Transaction ref"><span class="mono">{{ p['txn_ref'] }}</span></td>
+              <td data-label="Appointment"><span class="mono">{{ p['appointment_code'] }}</span></td>
+              <td data-label="Doctor">
+                <strong>{{ p['doctor_name'] }}</strong>
+                <span class="cell-sub">{{ p['appt_date'] }} · {{ p['appt_time'] }}</span>
+              </td>
+              <td data-label="Method">{{ p['method'] }}</td>
+              <td data-label="Amount"><strong>₹{{ '%.0f'|format(p['amount']) }}</strong></td>
+              <td data-label="Status">{{ payment_badge(p['status']) }}</td>
+              <td data-label="Date">{{ p['created_at'][:16] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card empty">
+    <p class="empty-ico">💳</p>
+    <h3>No payments yet</h3>
+    <p class="muted">Complete a booking and pay for it to see your simulated payment records here.</p>
+    <a class="btn btn-primary" href="{{ url_for('appointments') }}">View appointments</a>
+  </div>
+{% endif %}
+{% endblock %}

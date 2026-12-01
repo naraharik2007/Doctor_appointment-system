@@ -1,0 +1,61 @@
+{% set user = current_user() %}
+{% if user and user['role'] == 'doctor' %}
+  {% set sidebar_doctor = current_doctor() %}
+  <aside class="sidebar">
+    <div class="sidebar-profile">
+      <span class="sidebar-avatar">{{ (sidebar_doctor['name'][0] if sidebar_doctor else 'D')|upper }}</span>
+      <div>
+        <p class="sidebar-name">{{ sidebar_doctor['name'] if sidebar_doctor else 'Doctor' }}</p>
+        <p class="sidebar-id">{{ sidebar_doctor['specialization'] if sidebar_doctor else user['email'] }}</p>
+      </div>
+    </div>
+    <nav class="sidebar-nav" aria-label="Doctor dashboard navigation">
+      <a href="{{ url_for('doctor_dashboard') }}" class="{{ 'is-active' if active|default('') == 'doctor-dashboard' else '' }}"><span class="side-ico">▦</span> Dashboard</a>
+      <a href="{{ url_for('doctor_appointments') }}" class="{{ 'is-active' if active|default('') == 'doctor-appointments' else '' }}"><span class="side-ico">📅</span> Appointment Requests</a>
+      <a href="{{ url_for('notifications') }}" class="{{ 'is-active' if active|default('') == 'notifications' else '' }}"><span class="side-ico">🔔</span> Notifications</a>
+    </nav>
+  </aside>
+{% elif user and user['role'] == 'admin' %}
+  <aside class="sidebar">
+    <div class="sidebar-profile">
+      <span class="sidebar-avatar">A</span>
+      <div>
+        <p class="sidebar-name">Administrator</p>
+        <p class="sidebar-id">MediCare+ workspace</p>
+      </div>
+    </div>
+    <nav class="sidebar-nav" aria-label="Administrator navigation">
+      <a href="{{ url_for('admin_dashboard') }}" class="{{ 'is-active' if active|default('') == 'admin-dashboard' else '' }}"><span class="side-ico">▦</span> Overview &amp; Review</a>
+      <a href="{{ url_for('notifications') }}" class="{{ 'is-active' if active|default('') == 'notifications' else '' }}"><span class="side-ico">🔔</span> Notifications</a>
+    </nav>
+  </aside>
+{% else %}
+  {% set patient = current_patient() %}
+  <aside class="sidebar">
+    <div class="sidebar-profile">
+      <span class="sidebar-avatar">{{ (patient['full_name'][0] if patient else 'P')|upper }}</span>
+      <div>
+        <p class="sidebar-name">{{ patient['full_name'] if patient else 'New Patient' }}</p>
+        <p class="sidebar-id">{{ patient['patient_code'] if patient else 'Complete your profile' }}</p>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Patient dashboard navigation">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'is-active' if active|default('') == 'dashboard' else '' }}"><span class="side-ico">▦</span> Dashboard</a>
+      <a href="{{ url_for('doctors') }}" class="{{ 'is-active' if active|default('') == 'doctors' else '' }}"><span class="side-ico">⚕</span> Find Doctors</a>
+      <a href="{{ url_for('appointments') }}" class="{{ 'is-active' if active|default('') == 'appointments' else '' }}"><span class="side-ico">📅</span> My Appointments</a>
+      <a href="{{ url_for('payments') }}" class="{{ 'is-active' if active|default('') == 'payments' else '' }}"><span class="side-ico">₹</span> Payments</a>
+      {% if patient %}
+        <a href="{{ url_for('profile') }}" class="{{ 'is-active' if active|default('') == 'profile' else '' }}"><span class="side-ico">👤</span> My Profile</a>
+      {% else %}
+        <a href="{{ url_for('register_patient') }}" class="{{ 'is-active' if active|default('') == 'profile' else '' }}"><span class="side-ico">✎</span> Patient Registration</a>
+      {% endif %}
+      <a href="{{ url_for('notifications') }}" class="{{ 'is-active' if active|default('') == 'notifications' else '' }}"><span class="side-ico">🔔</span> Notifications</a>
+    </nav>
+
+    <div class="sidebar-note">
+      <strong>Need assistance?</strong>
+      <p>Our care team is here to help. Call <a href="tel:+18005550100">1-800-555-0100</a>.</p>
+    </div>
+  </aside>
+{% endif %}

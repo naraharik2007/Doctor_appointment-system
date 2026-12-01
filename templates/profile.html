@@ -1,0 +1,97 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+{% set full_name = form['full_name'] if form else (patient['full_name'] if patient else '') %}
+{% set age = form['age'] if form else (patient['age'] if patient else '') %}
+{% set city = form['city'] if form else (patient['city'] if patient else '') %}
+{% set gender = form['gender'] if form else (patient['gender'] if patient else '') %}
+{% set phone = form['phone'] if form else (patient['phone'] if patient else '') %}
+{% set email = form['email'] if form else (patient['email'] if patient else (user['email'] if user else '')) %}
+
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Patient profile</span>
+    <h1>{{ 'Edit your profile' if patient else 'Patient registration' }}</h1>
+    <p class="muted">
+      {% if patient %}Keep your details accurate for a smoother visit.{% else %}Register once to receive your unique patient ID.{% endif %}
+    </p>
+  </div>
+  {% if patient %}
+    <span class="id-chip">Patient ID · {{ patient['patient_code'] }}</span>
+  {% endif %}
+</div>
+
+<div class="profile-grid">
+  <section class="card">
+    <div class="card-head">
+      <h2>Personal details</h2>
+      {% if patient %}<span class="badge badge-confirmed">Registered</span>{% else %}<span class="badge badge-pending">Not registered</span>{% endif %}
+    </div>
+
+    <form method="post" action="{{ url_for('register_patient') if registration and not patient else url_for('profile') }}" class="form-grid" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+      {% if registration and not patient %}
+        <div class="notice span-2">You will receive a unique patient ID immediately after registering. You can edit these details later.</div>
+      {% endif %}
+
+      <div class="field span-2">
+        <label for="full_name">Full name</label>
+        <input type="text" id="full_name" name="full_name" value="{{ full_name }}" placeholder="e.g. Aarav Patel" required>
+      </div>
+
+      <div class="field">
+        <label for="age">Age</label>
+        <input type="number" id="age" name="age" value="{{ age }}" min="1" max="120" placeholder="e.g. 32" required>
+      </div>
+
+      <div class="field">
+        <label for="gender">Gender</label>
+        <select id="gender" name="gender" required>
+          <option value="" {{ 'selected' if not gender }}>Select gender</option>
+          {% for g in GENDERS %}
+            <option value="{{ g }}" {{ 'selected' if gender == g }}>{{ g }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="city">City</label>
+        <input type="text" id="city" name="city" value="{{ city }}" placeholder="e.g. Bengaluru" required>
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone number</label>
+        <input type="tel" id="phone" name="phone" value="{{ phone }}" placeholder="e.g. 98765 43210" required>
+      </div>
+
+      <div class="field span-2">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ email }}" placeholder="you@example.com" required>
+      </div>
+
+      <div class="span-2 row gap-12 wrap">
+        <button type="submit" class="btn btn-primary">{{ 'Save changes' if patient else 'Register as patient' }}</button>
+        <a class="btn btn-soft" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+      </div>
+    </form>
+  </section>
+
+  <aside class="card side-card">
+    <h2>Why we ask</h2>
+    <ul class="check-list">
+      <li><span>✓</span> A unique patient ID links every visit to you.</li>
+      <li><span>✓</span> A correct phone number helps the clinic reach you.</li>
+      <li><span>✓</span> Only one patient record can exist per account.</li>
+      <li><span>✓</span> Your data stays private and is never shared.</li>
+    </ul>
+    {% if patient %}
+      <div class="divider"></div>
+      <dl class="meta-list">
+        <div><dt>Patient ID</dt><dd>{{ patient['patient_code'] }}</dd></div>
+        <div><dt>Registered on</dt><dd>{{ patient['created_at'][:10] }}</dd></div>
+        <div><dt>Last updated</dt><dd>{{ patient['updated_at'][:10] }}</dd></div>
+      </dl>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

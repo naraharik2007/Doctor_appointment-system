@@ -1,0 +1,129 @@
+{% extends 'dashboard_base.html' %}
+{% from '_macros.html' import status_badge, avatar %}
+{% block title %}Patient Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Patient Dashboard</span>
+    <h1>Welcome{% if patient %}, {{ patient['full_name'].split()[0] }}{% endif %}</h1>
+    <p class="muted">Manage your appointments, profile, and healthcare activity from here.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('doctors') }}">Book Appointment</a>
+</div>
+
+{% if not patient %}
+  <div class="card callout">
+    <div class="callout-icon">!</div>
+    <div>
+      <h3>Complete your patient registration</h3>
+      <p class="muted">Add your details to receive a unique patient ID and start booking appointments.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('register_patient') }}">Complete Registration</a>
+  </div>
+{% endif %}
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <span class="stat-ico stat-blue">📅</span>
+    <div>
+      <p class="stat-label">Total Appointments</p>
+      <p class="stat-value">{{ stats.appointments }}</p>
+    </div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-ico stat-green">✓</span>
+    <div>
+      <p class="stat-label">Upcoming</p>
+      <p class="stat-value">{{ stats.upcoming }}</p>
+    </div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-ico stat-indigo">₹</span>
+    <div>
+      <p class="stat-label">Total Paid</p>
+      <p class="stat-value">₹{{ '%.0f'|format(stats.paid) }}</p>
+    </div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-ico stat-sky">⚕</span>
+    <div>
+      <p class="stat-label">Available Doctors</p>
+      <p class="stat-value">{{ stats.doctors }}</p>
+    </div>
+  </div>
+</div>
+
+{% if patient %}
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-head">
+    <h2>Profile Information</h2>
+    <a href="{{ url_for('profile') }}" class="link">Edit Profile</a>
+  </div>
+  <dl class="meta-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 24px;">
+    <div><dt>Patient ID</dt><dd class="mono">{{ patient['patient_code'] }}</dd></div>
+    <div><dt>Full Name</dt><dd>{{ patient['full_name'] }}</dd></div>
+    <div><dt>Email</dt><dd>{{ patient['email'] }}</dd></div>
+    <div><dt>Phone</dt><dd>{{ patient['phone'] }}</dd></div>
+    <div><dt>City</dt><dd>{{ patient['city'] }}</dd></div>
+    <div><dt>Gender</dt><dd>{{ patient['gender'] }}</dd></div>
+  </dl>
+</div>
+{% endif %}
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head">
+      <h2>Upcoming / Recent Appointments</h2>
+      <a href="{{ url_for('appointments') }}" class="link">View all</a>
+    </div>
+    {% if recent %}
+      <div class="mini-list">
+        {% for a in recent %}
+          <a class="mini-item" href="{{ url_for('appointments') }}">
+            {{ avatar(a['doctor_name'], a['accent'], 'sm') }}
+            <div class="mini-body">
+              <p class="mini-title">{{ a['doctor_name'] }}</p>
+              <p class="mini-sub">{{ a['specialization'] }} · {{ a['appt_date'] }} at {{ a['appt_time'] }}</p>
+            </div>
+            {{ status_badge(a['status']) }}
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">
+        <p class="empty-ico">🗓️</p>
+        <p class="muted">No appointments yet. Book your first visit to get started.</p>
+        <a class="btn btn-soft" href="{{ url_for('doctors') }}">Browse Doctors</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Quick Actions</h2>
+    </div>
+    <div class="action-list">
+      <a class="action-item" href="{{ url_for('doctors') }}">
+        <span class="action-ico">🔍</span>
+        <div><strong>Search Doctors</strong><p class="muted">Find specialists by name or specialization.</p></div>
+        <span class="action-arrow">→</span>
+      </a>
+      <a class="action-item" href="{{ url_for('appointments') }}">
+        <span class="action-ico">📅</span>
+        <div><strong>Appointment History</strong><p class="muted">View, edit, or cancel your appointments.</p></div>
+        <span class="action-arrow">→</span>
+      </a>
+      <a class="action-item" href="{{ url_for('payments') }}">
+        <span class="action-ico">💳</span>
+        <div><strong>Payment History</strong><p class="muted">Track your consultation payments.</p></div>
+        <span class="action-arrow">→</span>
+      </a>
+      <a class="action-item" href="{{ url_for('profile') }}">
+        <span class="action-ico">👤</span>
+        <div><strong>My Profile</strong><p class="muted">Update your personal information.</p></div>
+        <span class="action-arrow">→</span>
+      </a>
+    </div>
+  </section>
+</div>
+{% endblock %}

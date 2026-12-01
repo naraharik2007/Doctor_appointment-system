@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Verified Hospitals{% endblock %}
+{% block content %}
+<main class="page-narrow">
+  <div class="page-head">
+    <div><span class="eyebrow">Care locations</span><h1>Verified hospitals and clinics</h1><p class="muted">Facility details shown here have been reviewed by a MediCare+ administrator.</p></div>
+    <a class="btn btn-soft" href="{{ url_for('hospital_register') }}">Register a facility</a>
+  </div>
+  {% if hospitals %}
+    <div class="hospital-grid">
+      {% for hospital in hospitals %}
+        <article class="card hospital-card">
+          <span class="feature-ico blue">🏥</span>
+          <span class="badge badge-confirmed">Verified</span>
+          <h2>{{ hospital['name'] }}</h2>
+          <p class="muted hospital-location">{{ hospital['city'] }} · {{ hospital['address'] }}</p>
+          {% if hospital['description'] %}<p class="muted hospital-description">{{ hospital['description'] }}</p>{% endif %}
+          <a class="btn btn-soft btn-sm" href="{{ url_for('hospital_detail', hospital_id=hospital['id']) }}">View hospital details</a>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card empty"><p class="empty-ico">🏥</p><h2>No verified facilities yet</h2><p class="muted">Approved hospital profiles will appear here.</p><a class="btn btn-primary" href="{{ url_for('hospital_register') }}">Register a hospital</a></div>
+  {% endif %}
+</main>
+{% endblock %}

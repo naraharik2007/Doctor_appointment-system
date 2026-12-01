@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block body %}
+  <div class="app-shell">
+    {% include '_sidebar.html' %}
+    <main class="app-main">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+{% endblock %}

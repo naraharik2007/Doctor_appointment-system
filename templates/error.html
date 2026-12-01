@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+  <section class="error-page">
+    <div class="error-card">
+      <p class="error-code">{{ code }}</p>
+      <h1>We hit a snag</h1>
+      <p class="muted">{{ message }}</p>
+      <div class="row gap-12 wrap">
+        <a class="btn btn-primary" href="{{ url_for('dashboard') if session.get('user_id') else url_for('login') }}">Go back home</a>
+        <a class="btn btn-soft" href="{{ url_for('doctors') if session.get('user_id') else url_for('login') }}">Find a doctor</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

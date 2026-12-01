@@ -1,0 +1,75 @@
+{% extends 'dashboard_base.html' %}
+{% from '_macros.html' import avatar %}
+{% block title %}Book Appointment{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('doctor_detail', doctor_id=doctor['id']) }}">← Back to doctor</a>
+
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Book Appointment</span>
+    <h1>Schedule Your Visit</h1>
+    <p class="muted">Select a convenient date and time for your consultation.</p>
+  </div>
+</div>
+
+<div class="booking-grid">
+  <section class="card">
+    <div class="card-head"><h2>Appointment Details</h2></div>
+    <form method="post" action="{{ url_for('book', doctor_id=doctor['id']) }}" class="form-stack" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+
+      <div class="field">
+        <label for="appt_date">Appointment Date</label>
+        <input type="date" id="appt_date" name="appt_date" value="{{ appt_date }}" required>
+        <p class="hint">Available days: {{ doctor['available_days'] }}.</p>
+      </div>
+
+      <div class="field">
+        <label for="appt_time">Time Slot</label>
+        <select id="appt_time" name="appt_time" required>
+          <option value="">Select a time slot</option>
+          {% for slot in slots %}
+            <option value="{{ slot }}" {{ 'selected' if appt_time == slot }}>{{ slot }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="reason">Reason for Visit <span class="muted small">(optional)</span></label>
+        <textarea id="reason" name="reason" rows="3" maxlength="500" placeholder="Briefly describe your symptoms or reason for the visit">{{ reason }}</textarea>
+      </div>
+
+      <div class="notice">
+      <strong>Consultation Fee:</strong> ₹{{ '%.0f'|format(doctor['fee']) }} · Your request is sent to the doctor, and payment remains simulated.
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Send Appointment Request</button>
+    </form>
+  </section>
+
+  <aside class="card side-card">
+    <div class="book-doctor">
+      {{ avatar(doctor['name'], doctor['accent'], 'lg') }}
+      <div>
+        <h2>{{ doctor['name'] }}</h2>
+        <p class="doctor-spec">{{ doctor['specialization'] }}</p>
+      </div>
+    </div>
+    <dl class="meta-list">
+      <div><dt>Experience</dt><dd>{{ doctor['experience'] }} years</dd></div>
+      <div><dt>Qualification</dt><dd>{{ doctor['qualification'] }}</dd></div>
+      <div><dt>Hospital</dt><dd>{{ doctor['hospital'] }}</dd></div>
+      <div><dt>Location</dt><dd>{{ doctor['city'] }}</dd></div>
+      <div><dt>Consultation Fee</dt><dd><strong>₹{{ '%.0f'|format(doctor['fee']) }}</strong></dd></div>
+    </dl>
+    <div class="divider"></div>
+    <p class="avail-label">Available Time Slots</p>
+    <div class="chips">
+      {% for slot in slots %}
+        <span class="chip chip-time">{{ slot }}</span>
+      {% endfor %}
+    </div>
+    <p class="hint mt-16">Bookings are validated on the server to prevent double-booking of the same slot.</p>
+  </aside>
+</div>
+{% endblock %}

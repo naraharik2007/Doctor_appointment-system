@@ -1,0 +1,57 @@
+{% set user = current_user() %}
+<header class="navbar">
+  <div class="navbar-inner">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </span>
+      <span>MediCare<span>+</span></span>
+    </a>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-controls="navLinks" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+      <a href="{{ url_for('index') }}" class="{{ 'is-active' if request.endpoint == 'index' else '' }}">Home</a>
+      <a href="{{ url_for('hospitals') }}" class="{{ 'is-active' if request.endpoint in ['hospitals', 'hospital_detail'] else '' }}">Hospitals</a>
+      {% if user and user['role'] == 'patient' %}
+        <a href="{{ url_for('dashboard') }}" class="{{ 'is-active' if active|default('') == 'dashboard' else '' }}">Dashboard</a>
+        <a href="{{ url_for('doctors') }}" class="{{ 'is-active' if active|default('') == 'doctors' else '' }}">Find Doctors</a>
+        <a href="{{ url_for('appointments') }}" class="{{ 'is-active' if active|default('') == 'appointments' else '' }}">Appointments</a>
+        <a href="{{ url_for('payments') }}" class="{{ 'is-active' if active|default('') == 'payments' else '' }}">Payments</a>
+        <a href="{{ url_for('profile') }}" class="{{ 'is-active' if active|default('') == 'profile' else '' }}">Profile</a>
+      {% elif user and user['role'] == 'doctor' %}
+        <a href="{{ url_for('doctor_dashboard') }}" class="{{ 'is-active' if active|default('') == 'doctor-dashboard' else '' }}">Dashboard</a>
+        <a href="{{ url_for('doctor_appointments') }}" class="{{ 'is-active' if active|default('') == 'doctor-appointments' else '' }}">Appointment Requests</a>
+      {% elif user and user['role'] == 'admin' %}
+        <a href="{{ url_for('admin_dashboard') }}" class="{{ 'is-active' if active|default('') == 'admin-dashboard' else '' }}">Admin Dashboard</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">Find Doctors</a>
+        <a href="{{ url_for('doctor_login') }}">For Doctors</a>
+        <a href="{{ url_for('admin_login') }}">Admin</a>
+        <a href="{{ url_for('hospital_register') }}">For Hospitals</a>
+        <a href="{{ url_for('login') }}" class="{{ 'is-active' if request.endpoint == 'login' else '' }}">Log in</a>
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Get Started</a>
+      {% endif %}
+
+      {% if user %}
+        <a class="notification-link {{ 'is-active' if active|default('') == 'notifications' else '' }}" href="{{ url_for('notifications') }}">
+          Notifications
+          {% set unread_count = unread_notification_count() %}
+          {% if unread_count %}<span class="notification-count">{{ unread_count }}</span>{% endif %}
+        </a>
+        <div class="nav-user">
+          <span class="nav-avatar">{{ (user['email'][0] if user else '?')|upper }}</span>
+          <span class="nav-email">{{ user['email'] if user else '' }}</span>
+        </div>
+        <form method="post" action="{{ url_for('logout') }}" class="logout-form">
+          <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+          <button type="submit" class="btn btn-ghost btn-sm">Log out</button>
+        </form>
+      {% endif %}
+    </nav>
+  </div>
+</header>

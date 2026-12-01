@@ -1,0 +1,77 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">Administration</span><h1>Review workspace</h1><p class="muted">Verify doctor and hospital applications before publishing their profiles.</p></div>
+  <a class="btn btn-soft" href="{{ url_for('notifications') }}">View notifications</a>
+</div>
+<div class="stat-grid">
+  <div class="stat-card"><span class="stat-ico stat-blue">⚕</span><div><p class="stat-label">Doctor profiles</p><p class="stat-value">{{ stats.doctors }}</p></div></div>
+  <div class="stat-card"><span class="stat-ico stat-sky">⏳</span><div><p class="stat-label">Doctors to review</p><p class="stat-value">{{ stats.pending_doctors }}</p></div></div>
+  <div class="stat-card"><span class="stat-ico stat-indigo">🏥</span><div><p class="stat-label">Hospitals to review</p><p class="stat-value">{{ stats.pending_hospitals }}</p></div></div>
+  <div class="stat-card"><span class="stat-ico stat-green">📅</span><div><p class="stat-label">Appointments</p><p class="stat-value">{{ stats.appointments }}</p></div></div>
+</div>
+<section class="card review-section">
+  <div class="card-head"><div><h2>Doctor applications</h2><p class="muted small">Approve a profile to make it searchable and enable sign in.</p></div><span class="badge badge-pending">{{ pending_doctors|length }} pending</span></div>
+  {% if pending_doctors %}
+    <div class="review-grid">
+      {% for d in pending_doctors %}
+        <article class="review-card">
+          <div class="review-card-head"><div><h3>{{ d['name'] }}</h3><p class="doctor-spec">{{ d['specialization'] }}</p></div><span class="badge badge-pending">Pending</span></div>
+          <dl class="meta-list">
+            <div><dt>Account</dt><dd>{{ d['email'] }}</dd></div>
+            <div><dt>Qualification</dt><dd>{{ d['qualification'] }}</dd></div>
+            <div><dt>Experience</dt><dd>{{ d['experience'] }} years</dd></div>
+            <div><dt>Practice</dt><dd>{{ d['hospital'] }}, {{ d['city'] }}</dd></div>
+            <div><dt>Fee</dt><dd>₹{{ '%.0f'|format(d['fee']) }}</dd></div>
+          </dl>
+          {% if d['bio'] %}<p class="muted review-description">{{ d['bio'] }}</p>{% endif %}
+          <div class="row gap-12 wrap">
+            <form method="post" action="{{ url_for('admin_doctor_review', doctor_id=d['id'], action='approve') }}">
+              <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+              <button class="btn btn-primary btn-sm" type="submit">Approve profile</button>
+            </form>
+            <form method="post" action="{{ url_for('admin_doctor_review', doctor_id=d['id'], action='reject') }}" data-confirm="Reject this doctor application?">
+              <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+              <button class="btn btn-danger btn-sm" type="submit">Reject</button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty"><p class="empty-ico">✓</p><p class="muted">No doctor applications need review.</p></div>
+  {% endif %}
+</section>
+<section class="card review-section">
+  <div class="card-head"><div><h2>Hospital applications</h2><p class="muted small">Approved hospital details can be shared publicly.</p></div><span class="badge badge-pending">{{ pending_hospitals|length }} pending</span></div>
+  {% if pending_hospitals %}
+    <div class="review-grid">
+      {% for h in pending_hospitals %}
+        <article class="review-card">
+          <div class="review-card-head"><div><h3>{{ h['name'] }}</h3><p class="muted">{{ h['city'] }}</p></div><span class="badge badge-pending">Pending</span></div>
+          <dl class="meta-list">
+            <div><dt>Contact</dt><dd>{{ h['contact_name'] }}</dd></div>
+            <div><dt>Email</dt><dd>{{ h['email'] }}</dd></div>
+            <div><dt>Phone</dt><dd>{{ h['phone'] }}</dd></div>
+            <div><dt>Address</dt><dd>{{ h['address'] }}</dd></div>
+          </dl>
+          {% if h['description'] %}<p class="muted review-description">{{ h['description'] }}</p>{% endif %}
+          <div class="row gap-12 wrap">
+            <form method="post" action="{{ url_for('admin_hospital_review', hospital_id=h['id'], action='approve') }}">
+              <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+              <button class="btn btn-primary btn-sm" type="submit">Approve details</button>
+            </form>
+            <form method="post" action="{{ url_for('admin_hospital_review', hospital_id=h['id'], action='reject') }}" data-confirm="Reject this hospital application?">
+              <input type="hidden" name="csrf_token" value="{{ get_csrf_token() }}">
+              <button class="btn btn-danger btn-sm" type="submit">Reject</button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty"><p class="empty-ico">🏥</p><p class="muted">No hospital applications need review.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

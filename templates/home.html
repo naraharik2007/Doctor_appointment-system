@@ -1,0 +1,212 @@
+﻿{% extends 'base.html' %}
+{% block title %}Your Health, Our Priority{% endblock %}
+{% block body %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">Trusted Healthcare Platform</span>
+      <h1>Your Health, <span class="hl">Our Priority</span></h1>
+      <p>Experience compassionate care with our expert doctors. Book appointments seamlessly, manage your health records, and get the medical attention you deserve — all in one place.</p>
+      <div class="hero-actions">
+        <a href="{{ url_for('doctors') if session.get('user_id') else url_for('register') }}" class="btn btn-primary">Book Appointment</a>
+        <a href="{{ url_for('doctors') if session.get('user_id') else url_for('login') }}" class="btn btn-soft">Search Doctors</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>{{ stats.doctors }}+</strong><span>Expert Doctors</span></div>
+        <div class="hero-stat"><strong>{{ stats.patients }}+</strong><span>Happy Patients</span></div>
+        <div class="hero-stat"><strong>24/7</strong><span>Care Support</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-img-wrap">
+        <img src="https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?auto=format&fit=crop&w=900&q=80" alt="Doctor consulting with patient" loading="eager">
+      </div>
+      <div class="hero-float hero-float-1">
+        <span class="float-ico" style="background:#EAF2FF;">🩺</span>
+        <div><strong>Verified Doctors</strong><span>Qualified specialists</span></div>
+      </div>
+      <div class="hero-float hero-float-2">
+        <span class="float-ico" style="background:#EAFBF4;">✓</span>
+        <div><strong>Easy Booking</strong><span>Fast &amp; secure</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="specializations">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Medical Specializations</span>
+      <h2>Care Across Every Specialty</h2>
+      <p>Our network of specialists covers a wide range of medical fields to ensure you receive the right care at the right time.</p>
+    </div>
+    <div class="spec-grid">
+      {% set spec_icons = {'Cardiology':'❤️','Dermatology':'🧴','Pediatrics':'👶','Orthopedics':'🦴','General Medicine':'🩺','Neurology':'🧠','Gynecology':'🌸','Dentistry':'🦷'} %}
+      {% for s in specializations %}
+        <a class="spec-card" href="{{ url_for('doctors', specialization=s) if session.get('user_id') else url_for('login') }}">
+          <span class="spec-ico">{{ spec_icons.get(s, '⚕') }}</span>
+          <div><strong>{{ s }}</strong><span>Expert care</span></div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="doctors">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Featured Doctors</span>
+      <h2>Meet Our Expert Physicians</h2>
+      <p>Experienced, compassionate, and dedicated to your wellbeing.</p>
+    </div>
+    <div class="doctor-grid">
+      {% for d in doctors %}
+        <article class="doctor-card">
+          <div class="doctor-top">
+            <span class="avatar avatar-lg" style="--avatar-accent: {{ d['accent'] }};">{{ d['name'].replace('Dr. ','')[:2]|upper }}</span>
+            <div class="doctor-id">
+              <h3>{{ d['name'] }}</h3>
+              <p class="doctor-spec">{{ d['specialization'] }}</p>
+            </div>
+            <span class="fee-tag">₹{{ '%.0f'|format(d['fee']) }}</span>
+          </div>
+          <div class="doctor-meta">
+            <span><strong>{{ d['experience'] }}</strong> yrs experience</span>
+            <span>{{ d['qualification'] }}</span>
+          </div>
+          <div class="doctor-actions">
+            <a class="btn btn-soft btn-sm" href="{{ url_for('doctor_detail', doctor_id=d['id']) if session.get('user_id') else url_for('login') }}">View Profile</a>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('book', doctor_id=d['id']) if session.get('user_id') else url_for('register') }}">Book Appointment</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+    <div class="center mt-16" style="margin-top:32px;">
+      <a href="{{ url_for('doctors') if session.get('user_id') else url_for('login') }}" class="btn btn-soft">View All Doctors</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="why-us">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Why Choose Us</span>
+      <h2>Healthcare Made Simple</h2>
+      <p>We combine medical excellence with modern technology to deliver a seamless patient experience.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-ico blue">🔍</div>
+        <h3>Find Top Doctors</h3>
+        <p>Search by specialization, name, or availability to find the right specialist for your needs.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-ico green">📅</div>
+        <h3>Easy Scheduling</h3>
+        <p>Book, reschedule, or cancel appointments in just a few clicks with real-time slot availability.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-ico purple">🛡️</div>
+        <h3>Secure Records</h3>
+        <p>Your health information and appointment history are kept private and securely managed.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-ico amber">💳</div>
+        <h3>Simple Payments</h3>
+        <p>Transparent consultation fees with a streamlined payment experience and clear receipts.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="hospital">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Our Hospital</span>
+      <h2>MediCare+ Medical Center</h2>
+      <p>A modern healthcare facility committed to delivering exceptional patient care.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card" style="text-align:center;">
+        <div class="feature-ico blue" style="margin:0 auto 16px;">🏥</div>
+        <h3>Modern Facility</h3>
+        <p class="muted small" style="margin-top:8px;">State-of-the-art infrastructure with advanced diagnostic and treatment equipment.</p>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div class="feature-ico green" style="margin:0 auto 16px;">📍</div>
+        <h3>Convenient Location</h3>
+        <p class="muted small" style="margin-top:8px;">123 Healthcare Avenue, Medical District, Bengaluru, Karnataka 560001</p>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div class="feature-ico purple" style="margin:0 auto 16px;">📞</div>
+        <h3>Contact Us</h3>
+        <p class="muted small" style="margin-top:8px;">Phone: 1-800-555-0100<br>Email: care@medicareplus.example<br>Mon–Sat: 8:00 AM – 8:00 PM</p>
+      </div>
+    </div>
+    <div class="center mt-16"><a class="btn btn-soft" href="{{ url_for('hospitals') }}">View verified hospitals and clinics</a></div>
+  </div>
+</section>
+
+<section class="section provider-section">
+  <div class="container provider-grid">
+    <div>
+      <span class="eyebrow">For healthcare professionals</span>
+      <h2>Bring your practice to MediCare+</h2>
+      <p class="muted">Doctors can apply to join our network, and hospitals can submit their facility details for verification.</p>
+    </div>
+    <div class="row gap-12 wrap">
+      <a class="btn btn-primary" href="{{ url_for('doctor_register') }}">Doctor registration</a>
+      <a class="btn btn-soft" href="{{ url_for('hospital_register') }}">Hospital registration</a>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-box">
+      <div>
+        <h2>Ready to take charge of your health?</h2>
+        <p>Join thousands of patients who trust MediCare+ for their healthcare needs. Book your first appointment today.</p>
+      </div>
+      <a href="{{ url_for('register') if not session.get('user_id') else url_for('doctors') }}" class="btn">{{ 'Get Started' if not session.get('user_id') else 'Book Appointment' }}</a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="{{ url_for('index') }}">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+          <span>MediCare<span>+</span></span>
+        </a>
+        <p>Your trusted partner in healthcare. Providing quality medical services with compassion and excellence.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('doctors') if session.get('user_id') else url_for('login') }}">Find Doctors</a>
+        <a href="{{ url_for('login') }}">Login</a>
+        <a href="{{ url_for('register') }}">Register</a>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <a href="{{ url_for('doctors') if session.get('user_id') else url_for('login') }}">Book Appointment</a>
+        <a href="{{ url_for('appointments') if session.get('user_id') else url_for('login') }}">My Appointments</a>
+        <a href="{{ url_for('payments') if session.get('user_id') else url_for('login') }}">Payment History</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p>123 Healthcare Avenue<br>Bengaluru, Karnataka 560001</p>
+        <p style="margin-top:8px;">1-800-555-0100</p>
+        <p>care@medicareplus.example</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 MediCare+ Healthcare. All rights reserved.</span>
+      <span>Quality Care, Trusted Service.</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}
